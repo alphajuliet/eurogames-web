@@ -17,7 +17,7 @@ document.addEventListener('alpine:init', () => {
 
     /**
      * Set the current view
-     * @param {string} view - 'games' | 'plays' | 'stats'
+     * @param {string} view - 'dashboard' | 'games' | 'plays' | 'lastPlayed' | 'stats'
      */
     setView(view) {
       this.currentView = view;
@@ -37,6 +37,9 @@ document.addEventListener('alpine:init', () => {
         }
       } else if (view === 'lastPlayed' && Alpine.store('lastPlayed').list.length === 0) {
         Alpine.store('lastPlayed').load();
+      } else if (view === 'dashboard') {
+        const dash = Alpine.store('dashboard');
+        if (!dash.loaded) dash.load(); else dash.render();
       } else if (view === 'stats') {
         const stats = Alpine.store('stats');
         if (!stats.winners && !stats.totals) {

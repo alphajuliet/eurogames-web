@@ -18,6 +18,10 @@
   <script src="/js/types.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>
+  <script src="/js/dashboard.js"></script>
+
+  <!-- Chart.js (dashboard only) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
   <script>
     async function logout() {
       await fetch('/auth/logout', { method: 'POST' });
@@ -35,6 +39,10 @@
         <button @click="logout()" class="btn-logout" title="Sign out">Sign Out</button>
       </div>
       <nav class="main-nav">
+        <button @click="$store.app.setView('dashboard')"
+                :class="{'active': $store.app.currentView === 'dashboard'}">
+          Dashboard
+        </button>
         <button @click="$store.app.setView('games')"
                 :class="{'active': $store.app.currentView === 'games'}">
           Games
@@ -72,6 +80,100 @@
 
     <!-- Main Content -->
     <main class="app-main">
+      <!-- Dashboard View -->
+      <div x-show="$store.app.currentView === 'dashboard'"
+           x-transition>
+        <div class="view-header">
+          <h2>Rivalry over time</h2>
+        </div>
+
+        <template x-if="$store.dashboard.loaded && $store.dashboard.rows.length === 0">
+          <p class="empty-state">No plays recorded yet.</p>
+        </template>
+
+        <div x-show="$store.dashboard.rows.length > 0" class="dashboard">
+          <!-- KPI row -->
+          <div class="kpi-row">
+            <div class="kpi">
+              <span class="kpi-label">Total plays</span>
+              <span class="kpi-value" x-text="$store.dashboard.totals.plays"></span>
+              <span class="kpi-sub" x-text="$store.dashboard.totals.lastYear + ' in the last 12 months'"></span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label"><span class="swatch swatch-andrew"></span>Andrew wins</span>
+              <span class="kpi-value" x-text="$store.dashboard.totals.andrew"></span>
+              <span class="kpi-sub" x-text="$store.dashboard.totals.decided ? Math.round($store.dashboard.totals.andrew / $store.dashboard.totals.decided * 100) + '% of decided games' : ''"></span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label"><span class="swatch swatch-trish"></span>Trish wins</span>
+              <span class="kpi-value" x-text="$store.dashboard.totals.trish"></span>
+              <span class="kpi-sub" x-text="$store.dashboard.totals.decided ? Math.round($store.dashboard.totals.trish / $store.dashboard.totals.decided * 100) + '% of decided games' : ''"></span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Current streak</span>
+              <span class="kpi-value" x-text="$store.dashboard.streaks.current ? $store.dashboard.streaks.current.length : '–'"></span>
+              <span class="kpi-sub" x-text="$store.dashboard.streaks.current ? $store.dashboard.streaks.current.player + ', since ' + $store.dashboard.streaks.current.start : 'No active streak'"></span>
+            </div>
+          </div>
+
+          <!-- Plays per month -->
+          <section class="chart-card">
+            <h3>Plays per month</h3>
+            <div class="chart-box"><canvas id="chart-monthly" role="img" aria-label="Bar chart of plays per month"></canvas></div>
+          </section>
+
+          <!-- Rolling win share -->
+          <section class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h3>Rolling win share</h3>
+                <p class="chart-sub" x-text="$store.dashboard.leaderLine"></p>
+              </div>
+              <label class="chart-control">Window
+                <select :value="$store.dashboard.window" @change="$store.dashboard.setWindow($event.target.value)">
+                  <option value="10">10 games</option>
+                  <option value="20">20 games</option>
+                  <option value="50">50 games</option>
+                </select>
+              </label>
+            </div>
+            <div class="chart-box"><canvas id="chart-rolling" role="img" aria-label="Line chart of Andrew's rolling share of decided games; above 50% Andrew leads, below Trish leads"></canvas></div>
+            <p class="chart-note">Above the 50% line Andrew is ahead, below it Trish. Only outright wins count; draws and co-op games are left out.</p>
+          </section>
+
+          <!-- Streaks -->
+          <section class="chart-card">
+            <h3>Streaks</h3>
+            <div class="streak-summary">
+              <template x-for="p in ['Andrew', 'Trish']" :key="p">
+                <div class="streak-best">
+                  <span class="kpi-label"><span class="swatch" :class="p === 'Andrew' ? 'swatch-andrew' : 'swatch-trish'"></span><span x-text="p + ' best streak'"></span></span>
+                  <span class="kpi-value" x-text="$store.dashboard.streaks.longest[p] ? $store.dashboard.streaks.longest[p].length : 0"></span>
+                  <span class="kpi-sub" x-text="$store.dashboard.streaks.longest[p] ? $store.dashboard.streaks.longest[p].start + ' to ' + $store.dashboard.streaks.longest[p].end : ''"></span>
+                </div>
+              </template>
+            </div>
+            <p class="chart-sub">Last 40 results, oldest first</p>
+            <div class="result-strip">
+              <template x-for="r in $store.dashboard.strip" :key="r.playId">
+                <span class="result-chip" :class="'chip-' + r.kind" x-text="r.label"
+                      :title="r.date + ' · ' + (r.name || ('#' + r.gameId)) + ' · ' + (r.winner || 'Draw')"></span>
+              </template>
+            </div>
+            <p class="chart-note">A = Andrew, T = Trish, = draw, + co-op win, × co-op loss. Draws end a streak; co-op games are skipped.</p>
+          </section>
+
+          <!-- Head to head -->
+          <section class="chart-card">
+            <h3>Head to head by game</h3>
+            <p class="chart-sub">Outright wins in the 20 most-played games (at least 3 decided plays)</p>
+            <div class="chart-box" :style="'height:' + Math.max(160, $store.dashboard.h2h.length * 28 + 60) + 'px'">
+              <canvas id="chart-h2h" role="img" aria-label="Diverging bar chart of Andrew's and Trish's wins per game"></canvas>
+            </div>
+          </section>
+        </div>
+      </div>
+
       <!-- Games View -->
       <div x-show="$store.app.currentView === 'games'"
            x-transition>
