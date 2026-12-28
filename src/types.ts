@@ -3,9 +3,22 @@
  */
 
 // Games
+/** Valid game statuses, as accepted (case-sensitively) by the backend. */
+export const GAME_STATUSES = [
+	'Playing',
+	'Inbox',
+	'Dropped',
+	'Evaluating',
+	'Unavailable',
+	'Not recommended',
+] as const;
+
+export type GameStatus = (typeof GAME_STATUSES)[number];
+
 export interface Game {
 	id: string;
 	name: string;
+	status?: GameStatus;
 	bggId?: number;
 	notes?: string;
 	data?: Record<string, unknown>;

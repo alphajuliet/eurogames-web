@@ -7,7 +7,8 @@ A modern, reactive web application for managing board game collections and track
 ### Games Collection Management
 - Display all games with detailed information (name, status, BGG ranking, complexity, play count)
 - Real-time search and filtering
-- Status-based filtering (Playing, Inbox, Evaluating, Owned, Wishlist)
+- Status-based filtering (Playing, Inbox, Dropped, Evaluating, Unavailable, Not recommended)
+- Change a game's status from the dropdown in its row
 - Sortable columns (name, status, ranking, complexity, times played, last played)
 - Direct links to BoardGameGeek
 
@@ -121,6 +122,7 @@ GET    /v1/games              # List all games
 GET    /v1/games/:id          # Get game details
 POST   /v1/games              # Add new game from BGG (body: {bggId: number})
 PATCH  /v1/games/:id/notes    # Update game notes (body: {notes: string})
+PATCH  /v1/games/:id/status   # Update game status (body: {status: string})
 PATCH  /v1/games/:id/data     # Update game BGG data (body: {data: object})
 PUT    /v1/games/:id/sync     # Sync game data from BoardGameGeek
 GET    /v1/games/:id/history  # Get game play history

@@ -3,6 +3,7 @@
  */
 import type {
 	Game,
+	GameStatus,
 	GamesListResponse,
 	GameDetailsResponse,
 	PlayRecord,
@@ -193,6 +194,13 @@ export class ApiClient {
 	 */
 	async updateGameNotes(id: string, notes: string): Promise<ApiResponse<Game>> {
 		return this.patch<Game>(`/v1/games/${id}/notes`, { notes });
+	}
+
+	/**
+	 * Update game status (the backend accepts this on its notes endpoint)
+	 */
+	async updateGameStatus(id: string, status: GameStatus): Promise<ApiResponse<Game>> {
+		return this.patch<Game>(`/v1/games/${id}/notes`, { status });
 	}
 
 	/**

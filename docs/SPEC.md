@@ -73,6 +73,7 @@ The system follows a standard **three-tier architecture**. This spec constrains 
 | GET | `/v1/games/:id` | — | Returns one game's details. |
 | POST | `/v1/games` | `{ bggId: number }` | Adds a game by external catalog ID (BoardGameGeek). Must validate `bggId` is present and numeric before calling the data tier; 400 otherwise. Returns 201 on success. |
 | PATCH | `/v1/games/:id/notes` | `{ notes: string }` | Updates free-text notes. Must validate `notes` is present; 400 otherwise. |
+| PATCH | `/v1/games/:id/status` | `{ status: string }` | Updates the game's status. Must validate `status` is exactly one of `Playing`, `Inbox`, `Dropped`, `Evaluating`, `Unavailable`, `Not recommended` (case-sensitive); 400 otherwise. The data tier accepts this as a `{ status }` PATCH on its own `/v1/games/:id/notes` endpoint. |
 | PATCH | `/v1/games/:id/data` | `{ data: object }` | Updates catalog metadata. Must validate `data` is present and is an object; 400 otherwise. |
 | PUT | `/v1/games/:id/sync` | — | Re-syncs a game's catalog metadata from the external source via the data tier. |
 | GET | `/v1/games/:id/history` | — | Returns the play history for one game. |

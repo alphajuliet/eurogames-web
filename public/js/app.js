@@ -77,6 +77,8 @@ document.addEventListener('alpine:init', () => {
 
   // ===== GAMES STORE =====
   Alpine.store('games', {
+    // Must match GAME_STATUSES in src/types.ts
+    statuses: ['Playing', 'Inbox', 'Dropped', 'Evaluating', 'Unavailable', 'Not recommended'],
     list: [],
     selected: null,
     filter: '',
@@ -155,11 +157,45 @@ document.addEventListener('alpine:init', () => {
     },
 
     /**
+     * Status options for a game, including its current one if unrecognised
+     * @param {Game} game
+     * @returns {string[]}
+     */
+    statusOptions(game) {
+      const current = game.status || '';
+      return this.statuses.includes(current) ? this.statuses : [current, ...this.statuses];
+    },
+
+    /**
+     * Save the status picked in a row's dropdown, reverting it on failure
+     * @param {Game} game
+     * @param {HTMLSelectElement} select
+     */
+    async updateStatus(game, select) {
+      const status = select.value;
+      select.disabled = true;
+
+      const response = await api.updateGameStatus(game.id, status);
+
+      if (response.success) {
+        // Look the game up again in case the list was reloaded meanwhile
+        const current = this.list.find(g => g.id === game.id);
+        if (current) current.status = status;
+      } else {
+        select.value = game.status || '';
+        Alpine.store('app').setError(response.error || 'Failed to update status');
+      }
+
+      select.disabled = false;
+    },
+
+    /**
      * Get unique status values from the games list, sorted alphabetically
      * @returns {string[]}
      */
     get uniqueStatuses() {
-      const statuses = new Set();
+      // Keep the active filter listed even once no game matches it
+      const statuses = new Set(this.statusFilter ? [this.statusFilter] : []);
       for (const game of this.list) {
         if (game.status) {
           statuses.add(game.status);

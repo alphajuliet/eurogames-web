@@ -81,6 +81,19 @@ const api = {
   },
 
   /**
+   * Update game status
+   * @param {string} id
+   * @param {string} status
+   * @returns {Promise<ApiResponse<Game>>}
+   */
+  async updateGameStatus(id, status) {
+    return this._fetch(`/v1/games/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    });
+  },
+
+  /**
    * Update game BGG data
    * @param {string} id
    * @param {Record<string, unknown>} data

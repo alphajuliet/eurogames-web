@@ -355,6 +355,20 @@ body {
   font-weight: 500;
   color: var(--text-primary);
   white-space: nowrap;
+  border: 1px solid transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.games-table .status-badge:hover,
+.games-table .status-badge:focus-visible {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.games-table .status-badge:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 
 .games-table .bgg-link {

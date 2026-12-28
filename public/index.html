@@ -247,11 +247,19 @@
             </tr>
           </thead>
           <tbody>
-            <template x-for="game in $store.games.filtered" key="game.id">
+            <template x-for="game in $store.games.filtered" :key="game.id">
               <tr>
                 <td x-text="game.name" class="game-name"></td>
                 <td>
-                  <span class="status-badge" x-text="game.status || 'Unknown'"></span>
+                  <select class="status-badge"
+                          :aria-label="`Status of ${game.name}`"
+                          @change="$store.games.updateStatus(game, $event.target)">
+                    <template x-for="status in $store.games.statusOptions(game)" :key="status">
+                      <option :value="status"
+                              :selected="status === (game.status || '')"
+                              x-text="status || 'Unknown'"></option>
+                    </template>
+                  </select>
                 </td>
                 <td x-text="game.id"></td>
                 <td x-text="game.ranking || 'N/A'"></td>

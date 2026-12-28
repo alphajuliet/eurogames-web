@@ -8,6 +8,7 @@
  * @typedef {Object} Game
  * @property {string} id - Unique game identifier
  * @property {string} name - Game name
+ * @property {string} [status] - Game status
  * @property {number} [bggId] - BoardGameGeek ID
  * @property {string} [notes] - User notes about the game
  * @property {Record<string, unknown>} [data] - Additional BGG data

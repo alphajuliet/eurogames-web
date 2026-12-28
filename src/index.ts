@@ -1,5 +1,6 @@
 import { Router } from 'itty-router';
 import { ApiClient } from './api';
+import { GAME_STATUSES } from './types';
 
 export interface Env {
 	EUROGAMES_API_URL?: string;
@@ -300,6 +301,30 @@ router.patch('/v1/games/:id/notes', async (request, env: Env) => {
 	} catch (error) {
 		console.error('Error updating game notes:', error);
 		return errorResponse('Failed to update game notes');
+	}
+});
+
+/**
+ * PATCH /v1/games/:id/status - Update game status
+ * Body: { status: GameStatus }
+ */
+router.patch('/v1/games/:id/status', async (request, env: Env) => {
+	try {
+		const body = await parseRequestBody(request);
+		const status = GAME_STATUSES.find((s) => s === body.status);
+
+		if (!status) {
+			return errorResponse(`Invalid or missing status; must be one of: ${GAME_STATUSES.join(', ')}`, 400);
+		}
+
+		const client = createApiClient(env);
+
+		const { id } = request.params as { id: string };
+		const result = await client.updateGameStatus(id, status);
+		return jsonResponse(result);
+	} catch (error) {
+		console.error('Error updating game status:', error);
+		return errorResponse('Failed to update game status');
 	}
 });
 
