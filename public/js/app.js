@@ -368,7 +368,8 @@ document.addEventListener('alpine:init', () => {
         if (this.sortBy === 'date') {
           const dateA = new Date(a.date).getTime();
           const dateB = new Date(b.date).getTime();
-          compareResult = dateA - dateB;
+          // play_id is sequential, so it gives the order of play within a date
+          compareResult = dateA - dateB || a.play_id - b.play_id;
         } else if (this.sortBy === 'gameName') {
           compareResult = (a.name || '').localeCompare(b.name || '');
         } else if (this.sortBy === 'players') {
